@@ -1,4 +1,5 @@
 import { EN } from "./locale/en";
+import { PT } from "./locale/pt";
 import { RU } from "./locale/ru";
 import { getLanguage } from "obsidian";
 
@@ -6,6 +7,7 @@ type LocaleData = Partial<typeof EN>;
 
 const LOCALE_DATA: { [k: string]: LocaleData } = {
 	"en": EN,
+	"pt": PT,
 	"ru": RU
 }
 
