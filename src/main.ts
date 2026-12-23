@@ -47,12 +47,14 @@ export default class HomepagePlugin extends Plugin {
 		this.addCommand({
 			id: "open-homepage",
 			name: tr("openHomepage"),
+			icon: "house",
 			callback: () => this.homepage.open(),
 		});
 		
 		this.addCommand({
 			id: "set-to-active-file",
 			name: tr("setToActiveFile"),
+			icon: "house-plus",
 			checkCallback: checking => {
 				if (checking) return this.homepage.canSetToFile();
 				void this.homepage.setToActiveFile();
