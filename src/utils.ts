@@ -82,21 +82,7 @@ export async function detachAllLeaves(app: App): Promise<void> {
 	
 	if (Platform.isMobile) {
 		(app.workspace.rightSplit as WorkspaceMobileDrawer)?.updateInfo();
-		addSyncButton(app);
 	}
-}
-
-function addSyncButton(app: App): void {
-	let sync = app.internalPlugins.plugins["sync"]?.instance;
-	if (!sync) return;
-
-	app.workspace.onLayoutReady(() => {
-		sync.statusIconEl = (app.workspace.rightSplit as WorkspaceMobileDrawer).addHeaderButton(
-			"sync-small", sync.openStatusIconMenu.bind(sync)
-		);
-		sync.statusIconEl.addEventListener("contextmenu", sync.openStatusIconMenu.bind(sync));
-		sync.statusIconEl.addClass("sync-status-icon");
-	});
 }
 
 export function hasLayoutChange(app: App): Promise<void | void[]> {
