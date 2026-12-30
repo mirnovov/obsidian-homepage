@@ -1,5 +1,6 @@
 import { MarkdownView, TFile, WorkspaceLeaf, WorkspaceSplit, moment } from "obsidian";
 import { Kind, Period, View } from "../src/homepage";
+import { getPeriodicNote } from "../src/periodic";
 import { sleep } from "../src/utils";
 import HomepageTestPlugin, { TestSuite } from "./harness";
 
@@ -53,6 +54,27 @@ export default class PluginTests extends TestSuite {
 		this.app.vault.delete(dailyNote);
 	}
 		
+	async nestedDailyNote(this: HomepageTestPlugin) {
+		const daily = this.internalPlugins["daily-notes"].instance as unknown as { options: Record<string, string> };
+		const original = daily.options;
+		const folder = `Homepage daily test ${crypto.randomUUID()}`;
+		const format = "YYYY/MM/DD";
+		const today = window.moment().format(format);
+		const old = window.moment().subtract(1, "year").format(format);
+		const oldFolder = `${folder}/${old.slice(0, -3)}`;
+		daily.options = { ...original, folder, format };
+		try {
+			await this.app.vault.createFolder(oldFolder);
+			await this.app.vault.create(`${folder}/${old}.md`, "Old daily note");
+			const path = await getPeriodicNote(Kind.DailyNote, this);
+			this.assert(path === `${folder}/${today}.md`, path);
+		} finally {
+			daily.options = original;
+			const fixture = this.app.vault.getFolderByPath(folder);
+			if (fixture) await this.app.vault.delete(fixture, true);
+		}
+	}
+
 	async workspacesDailyNote(this: HomepageTestPlugin) {
 		await this.app.workspace.openLinkText("Note A", "", false);
 	

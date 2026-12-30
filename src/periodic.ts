@@ -1,8 +1,8 @@
-import { Plugin, TFile, moment } from "obsidian";
+import { Plugin, TFile, moment, normalizePath } from "obsidian";
 import HomepagePlugin from "./main";
 import { Homepage, Kind } from "./homepage";
 import { 
-	createDailyNote, getDailyNote, getAllDailyNotes,
+	createDailyNote, getDailyNote, getAllDailyNotes, getDailyNoteSettings,
 	createWeeklyNote, getMonthlyNote, getAllMonthlyNotes,
 	createMonthlyNote, getWeeklyNote, getAllWeeklyNotes,
 	createYearlyNote, getYearlyNote, getAllYearlyNotes  	
@@ -63,6 +63,16 @@ export async function getPeriodicNote(kind: Kind, plugin: HomepagePlugin): Promi
 	let note;
 		
 	if (isLegacyPeriodicNotes(periodicNotes)) {
+		if (kind === Kind.DailyNote) {
+			const settings = getDailyNoteSettings();
+			if (settings?.format?.includes("/")) {
+				const filename = date.format(settings.format);
+				const path = normalizePath([settings.folder, filename.endsWith(".md") ? filename : `${filename}.md`].filter(Boolean).join("/"));
+				const daily = plugin.app.vault.getFileByPath(path) ?? await info.create(date);
+				return daily.path;
+			}
+		}
+
 		const all = info.getAll();
 		
 		if (!Object.keys(all).length) {
